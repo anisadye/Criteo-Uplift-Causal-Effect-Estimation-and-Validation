@@ -5,7 +5,9 @@ Steps (all settings come from config.py):
     2. Draw the main sample (MAIN_SAMPLE_SIZE rows) and give each row a uid.
     3. Split off the randomized hold-out (HOLDOUT_FRAC) BEFORE any confounding.
     4. S1 = the remaining randomized part (the training data for every method).
-    5. S2 = S1 after dropping treated users with a covariate-dependent probability.
+    5. S2 = importance subsample of S1: treated and control users are both dropped with
+       covariate-dependent probabilities, so treatment depends on the confounders while
+       the covariate distribution (and the true ATE) stays the same as in S1.
     6. S3 = S2 without HIDDEN_COVARIATE.
     7. Save everything as Parquet and write results/results_A.csv
        (benchmark + naive estimates per scenario, in the shared schema).
@@ -86,23 +88,65 @@ def split_holdout(main: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     return train, holdout
 
 
-def build_s2(s1: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
-    rng = np.random.default_rng(C.SEED + 1)
-    t = s1[C.TREATMENT].to_numpy()
-    p_keep_treated = expit(C.CONF_A + C.CONF_B * confounding_score(s1))
-    keep_p = np.where(t == 1, p_keep_treated, 1.0)
-    kept = rng.random(len(s1)) < keep_p
-    s2 = s1[kept].reset_index(drop=True)
+def target_propensity(d: pd.DataFrame, b: float, pi: float) -> np.ndarray:
+    """e*(x) = clip(sigmoid(a + b * score(x)), PS_MIN, PS_MAX), with the intercept a
+    found by bisection so that mean(e*) = pi (the randomized treated share)."""
+    s = confounding_score(d)
+    lo, hi = -20.0, 20.0
+    for _ in range(80):
+        a = (lo + hi) / 2
+        if np.clip(expit(a + b * s), C.PS_MIN, C.PS_MAX).mean() > pi:
+            hi = a
+        else:
+            lo = a
+    return np.clip(expit(a + b * s), C.PS_MIN, C.PS_MAX)
 
-    # Exact propensity in S2: P(T=1 | x, kept) = pi*p(x) / (pi*p(x) + (1-pi)),
-    # with pi = the randomized treatment ratio in S1.
+
+def importance_subsample(d: pd.DataFrame, b: float, seed: int):
+    """Keep treated users with prob ∝ e*/pi and control users with prob ∝ (1-e*)/(1-pi).
+    Every user's overall keep probability is the same constant k, so the covariate
+    distribution is preserved and P(T=1 | x) in the subsample equals e*(x).
+    Returns (kept mask, e* for every row of d)."""
+    t = d[C.TREATMENT].to_numpy()
     pi = t.mean()
-    pk = p_keep_treated[kept]
-    true_ps = pd.DataFrame({C.ID_COL: s2[C.ID_COL], "true_ps": pi * pk / (pi * pk + (1 - pi))})
-    print(f"[S2] kept {len(s2):,} of {len(s1):,} rows, treatment share "
+    estar = target_propensity(d, b, pi)
+    ratio = np.where(t == 1, estar / pi, (1 - estar) / (1 - pi))
+    keep_p = ratio / ratio.max()
+    kept = np.random.default_rng(seed).random(len(d)) < keep_p
+    return kept, estar
+
+
+def build_s2(s1: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+    kept, estar = importance_subsample(s1, C.CONF_B, seed=C.SEED + 1)
+    s2 = s1[kept].reset_index(drop=True)
+    true_ps = pd.DataFrame({C.ID_COL: s2[C.ID_COL], "true_ps": estar[kept]})
+    print(f"[S2] kept {len(s2):,} of {len(s1):,} rows ({kept.mean():.1%}), treatment share "
           f"{s2[C.TREATMENT].mean():.4f}, true propensity 1-99%: "
           f"{np.percentile(true_ps.true_ps, 1):.3f} to {np.percentile(true_ps.true_ps, 99):.3f}")
+    # Check that the covariate distribution was preserved (should all be close to 0)
+    smd = [(s2[f].mean() - s1[f].mean()) / s1[f].std() for f in C.FEATURES]
+    print(f"[S2] max |SMD| of covariates, S2 vs S1: {np.max(np.abs(smd)):.3f} (should be ~0)")
     return s2, true_ps
+
+
+def strength_grid(d: pd.DataFrame, bs=(0.25, 0.5, 1.0, 1.5, 2.0, 3.0), seed: int = 0) -> pd.DataFrame:
+    """Try several confounding strengths b on a randomized data frame d (e.g. a 500k
+    sample of the full data). Reports the naive bias each b creates and the overlap.
+    Pick the b whose bias_% is about 100 and set CONF_B in config.py."""
+    t, y = d[C.TREATMENT].to_numpy(), d[C.OUTCOME].to_numpy()
+    bench = y[t == 1].mean() - y[t == 0].mean()
+    rows = []
+    for b in bs:
+        kept, estar = importance_subsample(d, b, seed)
+        tk, yk = t[kept], y[kept]
+        naive = yk[tk == 1].mean() - yk[tk == 0].mean()
+        rows.append({"b": b, "kept_%": 100 * kept.mean(), "n_kept": int(kept.sum()),
+                     "treat_share": tk.mean(), "naive_ATE": naive, "bias": naive - bench,
+                     "bias_%": 100 * (naive - bench) / bench,
+                     "ps_p1": np.percentile(estar, 1), "ps_p99": np.percentile(estar, 99),
+                     "share_at_bounds_%": 100 * np.mean((estar <= C.PS_MIN) | (estar >= C.PS_MAX))})
+    print(f"benchmark on this sample: {bench:.5f}")
+    return pd.DataFrame(rows).round(4)
 
 
 def main() -> None:

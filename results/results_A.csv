@@ -1,5 +1,5 @@
 scenario,method,estimand,estimate,ci_low,ci_high,ci_method,runtime_sec,notes
-S1,benchmark: difference in means (full data),ATE,0.010342403129198284,0.010055622885904043,0.010629183372492525,analytic (Neyman SE),0.7,"n=13,979,592; the reference answer for all scenarios"
+S1,benchmark: difference in means (full data),ATE,0.010342403129198284,0.010055622885904043,0.010629183372492525,analytic (Neyman SE),0.24,"n=13,979,592; the reference answer for all scenarios"
 S1,naive difference in means,ATE,0.010463715804706161,0.0075851356461611175,0.013342295963251205,analytic (Neyman SE),0.0,"n=139,882; bias vs benchmark +0.00012"
-S2,naive difference in means,ATE,0.020732468505600156,0.01751090448330857,0.02395403252789174,analytic (Neyman SE),0.0,"n=80,398; bias vs benchmark +0.01039"
-S3,naive difference in means,ATE,0.020732468505600156,0.01751090448330857,0.02395403252789174,analytic (Neyman SE),0.0,"n=80,398; bias vs benchmark +0.01039"
+S2,naive difference in means,ATE,0.019469128661754653,0.01668593347044338,0.022252323853065928,analytic (Neyman SE),0.0,"n=127,563; bias vs benchmark +0.00913"
+S3,naive difference in means,ATE,0.019469128661754653,0.01668593347044338,0.022252323853065928,analytic (Neyman SE),0.0,"n=127,563; bias vs benchmark +0.00913"
