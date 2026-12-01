@@ -37,15 +37,17 @@ ID_COL = "uid"                    # row id, links S2/S3 rows to S2_TRUE_PS_PARQU
 DOCUMENTED_TREATMENT_RATIO = 0.85  # Criteo v2.1 design ratio (SRM check, policy weights)
 
 # ---------------------------------------------------------------- confounding scheme (S2, S3)
-# Treated users are kept with probability sigmoid(CONF_A + CONF_B * score(x)),
-# where score is the average of rank-standardized confounders, signed so that a
-# higher score means a higher baseline visit rate. All control users are kept.
-# Effect: the remaining treated group over-represents likely visitors, so the
-# naive difference in means is biased upward (like real-world targeting).
+# Importance subsampling of S1 (both arms are subsampled):
+#   score(x)  = average of rank-standardized confounders, signed so that higher = more likely to visit
+#   e*(x)     = clip(sigmoid(a + CONF_B * score(x)), PS_MIN, PS_MAX), with a set so mean e* = S1 treated share
+#   keep a treated user with prob ∝ e*(x) / pi, a control user with prob ∝ (1 - e*(x)) / (1 - pi)
+# Every user has the SAME overall keep probability, so the covariate distribution
+# (and therefore the true ATE) is unchanged, while P(T=1 | x) in S2 equals e*(x):
+# likely visitors are more often treated, so the naive difference in means is biased upward.
 CONFOUNDERS = ["f8", "f9"]          # the two strongest predictors of visit (AUC 0.93, 0.89)
 CONF_SIGNS = {"f8": -1, "f9": +1}   # direction of each feature's association with visit
-CONF_A = 0.0
-CONF_B = 0.3                        # TODO: set from the strength grid (target bias 50-150% of ATE)
+CONF_B = 0.2   # chosen in 01_data_eda_design (naive bias ~100% of ATE)
+PS_MIN, PS_MAX = 0.50, 0.97         # bounds on the true propensity in S2 (guarantees overlap)
 
 HIDDEN_COVARIATE = "f8"             # withheld from estimators in S3
 
