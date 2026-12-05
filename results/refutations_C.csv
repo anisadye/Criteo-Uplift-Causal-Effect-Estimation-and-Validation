@@ -1,0 +1,13 @@
+method,scenario,refuter,original_estimate,new_estimate,p_value,passed,notes
+LinearDML,S1,placebo_treatment,0.004909943689798827,0.00031030648367041627,0.4444460726729388,True,"DoWhy placebo_treatment_refuter, 10 sims; rel_change=-93.7%; n=50000; passed = p>0.05 (no significant change), same rule as B"
+LinearDML,S1,random_common_cause,0.004909943689798827,0.004713628828811425,0.13908487596908714,True,"DoWhy random_common_cause, 10 sims; rel_change=-4.0%; n=50000; passed = p>0.05 (no significant change), same rule as B"
+LinearDML,S1,data_subset,0.004909943689798827,0.005881129881988992,0.19753145967868296,True,"DoWhy data_subset_refuter, 10 sims; rel_change=+19.8%; n=50000; passed = p>0.05 (no significant change), same rule as B"
+CausalForestDML,S1,placebo_treatment,0.004534892831618301,5.526649919479147e-05,0.48962831236556076,True,"DoWhy placebo_treatment_refuter, 10 sims; rel_change=-98.8%; n=50000; passed = p>0.05 (no significant change), same rule as B"
+CausalForestDML,S1,random_common_cause,0.004534892831618301,0.004342382195223893,0.13548761064048853,True,"DoWhy random_common_cause, 10 sims; rel_change=-4.2%; n=50000; passed = p>0.05 (no significant change), same rule as B"
+CausalForestDML,S1,data_subset,0.004534892831618301,0.00577270534067058,0.17386425363446895,True,"DoWhy data_subset_refuter, 10 sims; rel_change=+27.3%; n=50000; passed = p>0.05 (no significant change), same rule as B"
+LinearDML,S2,placebo_treatment,0.008249003432340418,0.0002785141132770826,0.42861468898454547,True,"DoWhy placebo_treatment_refuter, 10 sims; rel_change=-96.6%; n=50000; passed = p>0.05 (no significant change), same rule as B"
+LinearDML,S2,random_common_cause,0.008249003432340418,0.008678194791538332,0.024541627111707636,False,"DoWhy random_common_cause, 10 sims; rel_change=+5.2%; n=50000; passed = p>0.05 (no significant change), same rule as B"
+LinearDML,S2,data_subset,0.008249003432340418,0.009031964700456772,0.3377097939226685,True,"DoWhy data_subset_refuter, 10 sims; rel_change=+9.5%; n=50000; passed = p>0.05 (no significant change), same rule as B"
+CausalForestDML,S2,placebo_treatment,0.0074560011671127345,0.0002689610672081022,0.4317504664634574,True,"DoWhy placebo_treatment_refuter, 10 sims; rel_change=-96.4%; n=50000; passed = p>0.05 (no significant change), same rule as B"
+CausalForestDML,S2,random_common_cause,0.0074560011671127345,0.007792651437941984,0.05856604205091,True,"DoWhy random_common_cause, 10 sims; rel_change=+4.5%; n=50000; passed = p>0.05 (no significant change), same rule as B"
+CausalForestDML,S2,data_subset,0.0074560011671127345,0.008794600280789072,0.23562728064355104,True,"DoWhy data_subset_refuter, 10 sims; rel_change=+18.0%; n=50000; passed = p>0.05 (no significant change), same rule as B"
