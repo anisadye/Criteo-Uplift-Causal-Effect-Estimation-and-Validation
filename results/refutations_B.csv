@@ -1,0 +1,22 @@
+method,scenario,refuter,original_estimate,new_estimate,p_value,passed,notes
+ipw_dowhy,S1,placebo_treatment_refuter,0.008793758844474697,-0.006058911312638646,0.022297371480281547,False,n_sim=20; passed = p>0.05 (no significant change)
+ipw_dowhy,S1,random_common_cause,0.008793758844474697,0.008793758844474697,,True,"n_sim=20; no p-value from DoWhy, passed = |change| <= 10% of original"
+ipw_dowhy,S1,data_subset_refuter,0.008793758844474697,0.007534800271363028,0.1549347183322285,True,n_sim=20; passed = p>0.05 (no significant change)
+regression_dowhy,S1,placebo_treatment_refuter,0.007519447265991637,6.216647043100105e-05,0.48899200855577524,True,n_sim=20; passed = p>0.05 (no significant change)
+regression_dowhy,S1,random_common_cause,0.007519447265991637,0.007517638301680842,0.4303456494725054,True,n_sim=20; passed = p>0.05 (no significant change)
+regression_dowhy,S1,data_subset_refuter,0.007519447265991637,0.007659747105137525,0.44508059824435586,True,n_sim=20; passed = p>0.05 (no significant change)
+ipw_own,S1,manual_placebo_permute,0.009077328730179725,-0.00028209752661481727,0.5239031307122664,True,n_sim=20; mean of permuted-treatment estimates; passed = p>0.05
+ipw_dowhy,S2,placebo_treatment_refuter,0.006147328954956011,-0.01767273685422039,5.787723915684495e-07,False,n_sim=20; passed = p>0.05 (no significant change)
+ipw_dowhy,S2,random_common_cause,0.006147328954956011,0.006147328954956011,,True,"n_sim=20; no p-value from DoWhy, passed = |change| <= 10% of original"
+ipw_dowhy,S2,data_subset_refuter,0.006147328954956011,0.006319129694912917,0.4490517333391253,True,n_sim=20; passed = p>0.05 (no significant change)
+regression_dowhy,S2,placebo_treatment_refuter,0.0042635737245229136,-0.00016881248876225892,0.46151110601933776,True,n_sim=20; passed = p>0.05 (no significant change)
+regression_dowhy,S2,random_common_cause,0.0042635737245229136,0.004263158564177381,0.4861012931325438,True,n_sim=20; passed = p>0.05 (no significant change)
+regression_dowhy,S2,data_subset_refuter,0.0042635737245229136,0.004110090673882643,0.43562897389125765,True,n_sim=20; passed = p>0.05 (no significant change)
+ipw_own,S2,manual_placebo_permute,0.005244397280983887,-0.0003690806671475148,0.4335399906118135,True,n_sim=20; mean of permuted-treatment estimates; passed = p>0.05
+ipw_dowhy,S3,placebo_treatment_refuter,0.0064523636749816565,-0.01776045009749528,1.532107773982716e-14,False,n_sim=20; passed = p>0.05 (no significant change)
+ipw_dowhy,S3,random_common_cause,0.0064523636749816565,0.0064523636749816565,,True,"n_sim=20; no p-value from DoWhy, passed = |change| <= 10% of original"
+ipw_dowhy,S3,data_subset_refuter,0.0064523636749816565,0.006254990317130051,0.44394110991005353,True,n_sim=20; passed = p>0.05 (no significant change)
+regression_dowhy,S3,placebo_treatment_refuter,0.0052309251949047494,0.001342480889608121,0.17730276023981495,True,n_sim=20; passed = p>0.05 (no significant change)
+regression_dowhy,S3,random_common_cause,0.0052309251949047494,0.00523202827323212,0.4318050225512961,True,n_sim=20; passed = p>0.05 (no significant change)
+regression_dowhy,S3,data_subset_refuter,0.0052309251949047494,0.005219547168426308,0.4949386218615809,True,n_sim=20; passed = p>0.05 (no significant change)
+ipw_own,S3,manual_placebo_permute,0.0062032461729377986,-0.0003557131275692425,0.46292434288565876,True,n_sim=20; mean of permuted-treatment estimates; passed = p>0.05
