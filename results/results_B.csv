@@ -1,0 +1,13 @@
+scenario,method,estimand,estimate,ci_low,ci_high,ci_method,runtime_sec,notes
+S1,naive_diff,ATE,0.010463715804706161,0.0075851885180415815,0.013342243091370741,analytic (Welch),0.003,"difference in means, no adjustment"
+S1,regression_adjustment,ATE,0.007190357407037901,0.00456865138084982,0.009812063433225982,analytic (HC1 robust),0.463,OLS with interactions (linear probability)
+S1,ipw,ATE,0.007270068775261457,0.004236097950970026,0.010304039599552887,analytic (influence function),0.066,clip=0.01
+S1,aipw,ATE,0.006862873715165353,0.004258476672475392,0.009467270757855315,analytic (influence function),0.618,"clip=0.01, 5-fold cross-fit, outcome_model=logit"
+S2,naive_diff,ATE,0.019469128661754653,0.016685984590355057,0.02225227273315425,analytic (Welch),0.003,"difference in means, no adjustment"
+S2,regression_adjustment,ATE,0.006576234070271171,0.0035510810119887535,0.009601387128553589,analytic (HC1 robust),0.271,OLS with interactions (linear probability)
+S2,ipw,ATE,0.006206193623487337,0.00263456805385482,0.009777819193119854,analytic (influence function),0.067,clip=0.01
+S2,aipw,ATE,0.007186909220943919,0.0041171167005941735,0.010256701741293665,analytic (influence function),0.618,"clip=0.01, 5-fold cross-fit, outcome_model=logit"
+S3,naive_diff,ATE,0.019469128661754653,0.016685984590355057,0.02225227273315425,analytic (Welch),0.003,"difference in means, no adjustment"
+S3,regression_adjustment,ATE,0.007371212781269161,0.00434400899436671,0.010398416568171611,analytic (HC1 robust),0.114,OLS with interactions (linear probability)
+S3,ipw,ATE,0.007082209323459446,0.003556344821941551,0.01060807382497734,analytic (influence function),0.042,clip=0.01
+S3,aipw,ATE,0.008212861920705099,0.005075764344654805,0.011349959496755394,analytic (influence function),0.536,"clip=0.01, 5-fold cross-fit, outcome_model=logit"
