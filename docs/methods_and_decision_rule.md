@@ -1,6 +1,6 @@
 # Methods and decision rule (owner: D)
 
-**Status:** draft for team review. One decision is still open (section 2: which reference counts as "the agreed reference"). The go-to rule in section 4 is built so that its answer does not depend on that choice, and every reference-dependent number is reported both ways.
+**Status:** final. Team decisions of Dec 6: the official benchmark is `R_design` = 0.0103 (section 2), and refutations are judged by the practical count (section 4, clarification (c)). The go-to rule does not depend on the reference, and the adjusted reference is still reported as a sensitivity check.
 
 **Timing disclosure:** the plan asked for this document before any estimator ran. It was written after A's, B's and C's single-draw results were visible, and after D's Monte Carlo runs. To limit hindsight bias, the rule uses conventional thresholds. Three clarifications were added after the first run; each is marked below. The notebook (section 4.8) prints the outcome under the alternative choices too.
 
@@ -10,7 +10,7 @@ The target is the **ATE of assignment to targeting (ITT)** on `visit`, for the p
 
 `exposure` is post-treatment and is never a covariate.
 
-## 2. Reference values (OPEN DECISION)
+## 2. Reference values (decided: `R_design` = 0.0103 is the official benchmark)
 
 The plan used the full-data difference in means as "the" benchmark. B's balance checks, and D's full-data diagnostics, show the randomization is not perfect in the released data. All 12 covariates differ between arms (|SMD| ≤ 0.049, |z| up to 67, n = 13,979,592), and a propensity model reaches AUC 0.509 instead of 0.500. The imbalance is small, but the covariates predict visits very strongly (single-feature AUC up to 0.93), so adjustment moves the estimate a lot:
 
@@ -20,7 +20,7 @@ The plan used the full-data difference in means as "the" benchmark. B's balance 
 | `R_adjusted`: full-data AIPW (logistic propensity and outcome models, all 12 covariates) | 0.00715 (SE 0.00013) | the observed covariates explain the imbalance |
 | Other full-data adjusted values (Lin regression, IPW) | 0.00773, 0.00783 | same, with other model forms |
 
-The two references differ by about 20 standard errors, and the adjusted reference itself varies by ±0.0004 across model forms. Neither can be verified from the data. **The team must state which one is "the agreed reference".** Until then, every bias and coverage number is reported against both, and the go-to rule uses reference-free metrics.
+The two references differ by about 20 standard errors, and the adjusted reference itself varies by ±0.0004 across model forms. Neither can be verified from the data. **Team decision (Dec 6): `R_design` = 0.0103 is the official benchmark**, as in the plan and `results_A.csv`. Reasons: it needs no modelling choice (the adjusted value ranges from 0.0070 to 0.0078 across models), it is what A's, B's and C's results already use, and the go-to rule does not depend on it. `R_adjusted` is reported alongside as a sensitivity check. Slides should note that adjusted methods sit about 0.003 below 0.0103 *even in randomized S1*, so that gap reflects the benchmark question, not method failure.
 
 ## 3. Metrics
 
@@ -49,7 +49,7 @@ Apply the steps in order.
 *Clarifications added after the first run (disclosed):*
 - **(a)** The first draft said "then by RMSE against each reference" without saying what happens when the references disagree. Against `R_design`, the method with the highest average estimate wins, whatever its quality, so agreement across both references is now required.
 - **(b)** The first version of step 4 compared methods as if their replicates were independent. They share the same draws, so the comparison is now paired. With the unpaired version, LinearDML and the causal forest looked tied.
-- **(c)** Step 3 originally named the strict count as the default and the practical count as "reported alongside". The practical count is now operative. The reason: LinearDML's only strict failure is a +5% change (0.0004, about a quarter of its SE) on a 50k subsample, flagged because stochastic learners are refit many times. **This choice is consequential:** under the strict count LinearDML is ineligible, and the rule ends in a tie between CausalForestDML and Lin regression that step 5 cannot break.
+- **(c)** Step 3 originally named the strict count as the default and the practical count as "reported alongside". The practical count is now operative. The reason: LinearDML's only strict failure is a +5% change (0.0004, about a quarter of its SE) on a 50k subsample, flagged because stochastic learners are refit many times. **Team decision (Dec 6): the practical count stands.** It is consequential: under the strict count LinearDML is ineligible, and the rule ends in a tie between CausalForestDML and Lin regression that step 5 cannot break.
 
 The go-to recommendation is the top-ranked method, plus one fast, transparent cross-check method.
 

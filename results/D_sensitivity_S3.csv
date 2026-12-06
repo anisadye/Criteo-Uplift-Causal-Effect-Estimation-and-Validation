@@ -3,7 +3,7 @@ OLS estimate S3,0.0055769293132961984
 OLS estimate S2,0.004615839487335115
 robustness value (q=1),0.010833009888971137
 robustness value (alpha=0.05),0.005389590507120995
-DoWhy robustness value,0.010833009888971111
+DoWhy robustness value,0.010833009888968816
 actual f8 partial R2 with T,0.0001377402443180904
 actual f8 partial R2 with Y,0.02557676841875367
 f9 partial R2 with T (benchmark),0.0012161879866096255
