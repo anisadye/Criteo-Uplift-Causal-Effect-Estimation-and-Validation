@@ -18,7 +18,6 @@ We use the randomized Criteo Uplift v2.1 experiment as a benchmark, deliberately
 | `figures/` | Figures, prefixed by owner: A_, B_, C_, D_ | each file's author |
 | `docs/` | methods_and_decision_rule.md | D |
 | `tools/` | merge_notebooks.py | D |
-| `slides/` | final_deck.pptx | D |
 | `data/` | **Not in git.** Generated locally or shared via Google Drive | A |
 
 ## Reproducing the data
