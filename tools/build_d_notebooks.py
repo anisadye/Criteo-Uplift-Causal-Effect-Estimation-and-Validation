@@ -87,8 +87,8 @@ d_own["ipw_true_propensity"] = d_own["naive_diff"]
 # The two candidate references (see docs/methods_and_decision_rule.md, section 2)
 D_REFS = {"design": float(D_BENCH.estimate),     # full-data difference in means (plan's benchmark)
           "adjusted": d_own["aipw"]}             # full-data AIPW, all 12 covariates
-# OPEN TEAM DECISION: which reference is "the agreed reference"? Only labels and the
-# reference-dependent columns change; the go-to rule in 4.8 does not use this switch.
+# TEAM DECISION (Dec 6): the official benchmark is R_design = 0.0103; R_adjusted is a sensitivity check.
+# The go-to rule in 4.8 does not use this switch; master_table.csv always carries both columns.
 D_PRIMARY_REF = "design"
 assert abs(D_REFS["design"] - d_own["naive_diff"]) < 1e-12, "A's benchmark and D's full-data DIM disagree"
 print({k: round(v, 5) for k, v in D_REFS.items()}, "| primary for labels:", D_PRIMARY_REF)'''))
@@ -131,7 +131,7 @@ C.append(md("""**Reading.** The imbalance is small in standard terms (every |SMD
 * `R_design` (0.0103) is right if assignment was random and the imbalance is a data artifact that is unrelated to outcomes.
 * `R_adjusted` (≈0.0072 to 0.0078) is right if the observed covariates fully explain the imbalance. The spread across model forms shows that even this reference is model-dependent.
 
-**Consequence for the project:** a method's "bias versus the benchmark" mixes two things, real method error and the reference question. Section 4.7 therefore reports bias against both references, and the go-to rule (4.8) uses **reference-free** metrics from a Monte Carlo study: how far each method moves when randomization is broken *on the same draw*, and whether its CIs are calibrated."""))
+**Consequence for the project:** a method's "bias versus the benchmark" mixes two things, real method error and the reference question. **Team decision (Dec 6): 0.0103 is the official benchmark, and the adjusted value is a sensitivity check.** Section 4.7 reports bias against both, and the go-to rule (4.8) uses **reference-free** metrics from a Monte Carlo study: how far each method moves when randomization is broken *on the same draw*, and whether its CIs are calibrated."""))
 
 # 4.2
 C.append(md("""## 4.2 Review of A's confounding design
@@ -514,13 +514,13 @@ How the rule gets there (see the tables above):
 
 **Second opinion for heterogeneity: CausalForestDML.** Its CI is conservative, but its CATE ranking is less stable under confounding (C: Spearman 0.76 S1 vs S2).
 
-**Two judgement calls for the team** (they change the answer):
-* *Refutation counting.* Under the strict count (p > 0.05 for every test), LinearDML's single +5% random-common-cause "failure" makes it ineligible. The rule then ends in a **tie between CausalForestDML and Lin regression** that step 5 cannot break: Lin regression is faster, while the forest gives CATEs.
+**Team decisions (Dec 6), and the caveats that come with them:**
+* *Refutation counting: practical count (team decision).* Under the strict count (p > 0.05 for every test), LinearDML's single +5% random-common-cause "failure" would make it ineligible, and the rule would end in a **tie between CausalForestDML and Lin regression** (Lin regression is faster; the forest gives CATEs). Be ready to defend this in Q&A: the change is 0.0004, about a quarter of the estimate's SE.
 * *The borderline step 4.* The forest is only z = 2.2 behind LinearDML, on 30 shared replicates. More forest replicates could turn this into a tie.
 
 **What we would *not* use:** parametric IPW/AIPW with linear-logit nuisance models in a non-linear setting like this. "Doubly robust" does not protect you when both models are wrong. And no method can be trusted on refutation tests alone.
 
-**How confident are we?** Against the designed confounding, very confident. Against a hidden confounder, only moderately: the S3 bias was small here only because f9 proxies f8, and the sensitivity analysis shows that a confounder as strong as f9 would erase the effect. The estimated ATE of targeting is about **0.7 to 1.0 extra visits per 100 users** (ITT). The range reflects the unresolved reference question (4.1), not estimator noise.
+**How confident are we?** Against the designed confounding, very confident. Against a hidden confounder, only moderately: the S3 bias was small here only because f9 proxies f8, and the sensitivity analysis shows that a confounder as strong as f9 would erase the effect. The estimated ATE of targeting is about **0.7 to 1.0 extra visits per 100 users** (ITT). The official benchmark is 0.0103. The lower end reflects the covariate-adjusted sensitivity check (4.1), not estimator noise.
 
 ### Design recommendations for the next experiment
 * **Audit the randomization before calling it a benchmark.** Run sample-ratio and covariate-balance checks on the full data, plus a propensity-AUC test. Here the arms differ slightly but significantly, which moves the "truth" by about 30%.
