@@ -1,0 +1,18 @@
+item,value
+OLS estimate S3,0.0055769293132961984
+OLS estimate S2,0.004615839487335115
+robustness value (q=1),0.010833009888971137
+robustness value (alpha=0.05),0.005389590507120995
+DoWhy robustness value,0.010833009888971111
+actual f8 partial R2 with T,0.0001377402443180904
+actual f8 partial R2 with Y,0.02557676841875367
+f9 partial R2 with T (benchmark),0.0012161879866096255
+f9 partial R2 with Y (benchmark),0.16005178319965005
+OVB-predicted |bias| from f8,0.0009610898259619608
+actual |S3-S2| (OLS),0.0009610898259610834
+AIPW risk ratio S3,1.2013784210526144
+E-value point,1.693243940801924
+E-value CI,1.4689414235220746
+"bias bound, confounder 1x f9",0.007813449670156767
+"bias bound, confounder 2x f9",0.01563645706236566
+"bias bound, confounder 3x f9",0.02346904850364272
