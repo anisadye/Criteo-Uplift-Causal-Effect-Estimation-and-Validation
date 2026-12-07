@@ -6,8 +6,9 @@ import nbformat
 from nbformat.v4 import new_notebook, new_markdown_cell as md, new_code_cell as code
 
 REPO = Path(sys.argv[1])
-a_nb = nbformat.read(REPO / "notebooks/dev/01_data_eda_design.ipynb", 4)
-a_setup = next(c for c in a_nb.cells if "setup" in c.metadata.get("tags", []))
+# Shared setup agreed with A (Dec 6): repo-root search, Colab fallback to MyDrive/criteo-final.
+# Kept here (not copied from A's dev notebook) so every merge uses the same cell.
+A_SETUP = '# Shared setup. Finds the repo root by walking up from the current folder to the one that has src/ and config.py.\nimport os, sys, re, importlib, warnings\nfrom pathlib import Path\nwarnings.filterwarnings("ignore")\n\nA_ROOT = next((p for p in [Path.cwd(), *Path.cwd().parents]\n               if (p / "src").exists() and (p / "config.py").exists()), None)\nif A_ROOT is None and Path("/content/drive/MyDrive/criteo-final/src").exists():\n    A_ROOT = Path("/content/drive/MyDrive/criteo-final")   # Colab fallback (Drive must be mounted)\nif A_ROOT is None:\n    raise FileNotFoundError("Run this notebook from inside the repo (the folder with src/ and config.py).")\nos.chdir(A_ROOT)\nfor a_p in (str(A_ROOT), str(A_ROOT / "src")):\n    if a_p not in sys.path:\n        sys.path.insert(0, a_p)\n\nimport numpy as np\nimport pandas as pd\nimport matplotlib.pyplot as plt\nfrom sklearn.metrics import roc_auc_score\n\nimport config\nimport download_data as a_dl\nimport build_scenarios as a_bs\n\nconfig.FIGURES_DIR.mkdir(exist_ok=True)\nconfig.RESULTS_DIR.mkdir(exist_ok=True)\npd.set_option("display.width", 160)\nprint("Repo root:", A_ROOT)\nprint("Seed:", config.SEED, "| main sample:", f"{config.MAIN_SAMPLE_SIZE:,}", "| hold-out:", config.HOLDOUT_FRAC)\n\ndef a_savefig(fig, name):\n    path = config.FIGURES_DIR / f"A_{name}.png"\n    fig.savefig(path, dpi=150, bbox_inches="tight")\n    print("saved", path.relative_to(A_ROOT))\n'
 
 D_ADD = '''
 
@@ -23,7 +24,7 @@ if not config.DATA_DIR.exists() and (A_ROOT.parent / "data").exists():
     a_dl.RAW_FILE = a_dl.RAW_DIR / a_dl.RAW_FILE.name
     a_dl.FULL_PARQUET, a_dl.DEV_PARQUET = config.FULL_PARQUET, config.DEV_PARQUET
 print("Data folder:", config.DATA_DIR)'''
-SETUP_SRC = a_setup.source.rstrip() + D_ADD
+SETUP_SRC = A_SETUP.rstrip() + D_ADD
 
 
 def setup_cell():
